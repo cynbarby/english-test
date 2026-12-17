@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中考英语薄弱项自测工具（珠海·初二）</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--pri:#2563eb;--soft:#eff6ff;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75}
+.wrap{max-width:880px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 4px}
+h3{font-size:16px;margin:20px 0 8px}
+p{margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:18px}
+.sub{color:var(--muted);font-size:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 22px;background:var(--pri);color:#fff;font-size:16px}
+button.ghost{background:#fff;color:var(--pri);border:1px solid var(--pri);padding:7px 14px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.q{margin:14px 0}
+.qt{font-weight:600}
+.qn{display:inline-block;min-width:36px;color:var(--pri);font-weight:700}
+label.opt{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer}
+label.opt:hover{background:var(--soft)}
+label.opt:has(input:checked){background:var(--soft);border-color:var(--pri)}
+.read{background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:14px 18px;line-height:1.9;font-size:15px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wgrid label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.wgrid label:has(input:checked){background:var(--soft);border-color:var(--pri)}
+.tag{display:inline-block;font-size:12px;color:var(--muted);background:#f3f4f6;border-radius:6px;padding:0 7px;margin-left:8px}
+.fill input{width:180px;padding:6px 10px;border:1px solid #9ca3af;border-radius:8px;font:inherit}
+.fill{margin:12px 0}
+.scale label{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:4px 10px;margin:3px;cursor:pointer;font-size:14px}
+.scale label:has(input:checked){background:var(--soft);border-color:var(--pri)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f9fafb}
+.pill{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;color:#fff;margin-left:10px}
+.c-ok{background:var(--ok)}.c-warn{background:var(--warn)}.c-bad{background:var(--bad)}
+.script{background:#fffbeb;border:1px dashed #d4a72c;border-radius:8px;padding:8px 12px;margin:6px 0}
+input[type=text]{padding:6px 10px;border:1px solid #9ca3af;border-radius:8px;font:inherit}
+@media print{.no-print{display:none!important}body{background:#fff}.card{break-inside:avoid;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="intro" class="card">
+    <h1>中考英语薄弱项自测</h1>
+    <p class="sub">适用：珠海初二学生 · 约 35 分钟 · 请由学生本人独立完成</p>
+    <p>这是一次<b>体检</b>，不是考试。分数越低，说明越准确地找到了要补的地方——这对我们来说是好事。</p>
+    <ol>
+      <li>独立完成，<b>不查词典、不看书、不问人</b>，否则结果不准。</li>
+      <li>词汇部分：能在 2 秒内说出中文意思的词才算"认识"，凭第一感觉勾选。</li>
+      <li>听力部分由电脑/手机自动朗读，请先确认设备能出声；如果没有声音，可勾选"家长朗读模式"。</li>
+      <li>写作部分请在草稿纸上完成，再如实自评。</li>
+    </ol>
+    <p>姓名（可不填）：<input type="text" id="name"></p>
+    <div class="btn-row"><button onclick="start()">开始自测</button></div>
+  </div>
+  <div id="test" hidden></div>
+  <div id="report"></div>
+</div>
+<script>
+"use strict";
+let A={},VER=[],VERITEMS=[],NAME="同学",PM=false,PLAYS={},ALL_IDS=[],VOICES=[];
+const WORDS=[
+["breakfast","早餐",1],["because","因为",1],["season","季节",1],["holiday","假期",1],["restaurant","餐厅",1],
+["delicious","美味的",1],["birthday","生日",1],["weather","天气",1],["ticket","票",1],["dangerous","危险的",1],
+["avoid","避免",2],["provide","提供",2],["expect","期待；预料",2],["recognize","认出",2],["manage","设法完成；管理",2],
+["medicine","药",2],["confident","自信的",2],["patient","耐心的；病人",2],["opinion","观点；意见",2],["practice","练习",2],
+["achieve","实现；达到",3],["environment","环境",3],["government","政府",3],["experience","经验；经历",3],["society","社会",3],
+["require","需要；要求",3],["develop","发展；培养",3],["ancient","古老的",3],["spread","传播；展开",3],["produce","生产；出产",3]];
+const FILLS=[
+{q:"success（名词，成功）的形容词是",a:["successful"]},
+{q:"decide（动词，决定）的名词是",a:["decision","decisions"]},
+{q:"different（形容词，不同的）的名词是",a:["difference","differences"]},
+{q:"happy（形容词，高兴的）的副词是",a:["happily"]},
+{q:"safe（形容词，安全的）的副词是",a:["safely"]},
+{q:"Thomas Edison was a great ______ (invent). 括号内词的正确形式是",a:["inventor"]}];
+const PHRASES=[
+{id:"P1",tag:"短语·一词多义",q:"I'll <b>pick you up</b> at the school gate at 7:00. 句中 pick up 的意思是",o:["捡起","接（人）","学会","恢复"],a:1,e:"pick up 在这里指（开车）接人。同一个短语在不同语境里意思不同。"},
+{id:"P2",tag:"短语·一词多义",q:"My computer <b>broke down</b> last night, so I couldn't use it. 句中 broke down 的意思是",o:["坏了；出故障","摔倒","破门而入","分解"],a:0,e:"break down（机器）出故障；（人）情绪崩溃。"},
+{id:"P3",tag:"动词短语",q:"Don't ______ your dream. Keep trying!",o:["give up","give away","give out","give in"],a:0,e:"give up 放弃；give away 赠送；give out 分发；give in 让步。"},
+{id:"P4",tag:"动词短语",q:"She ______ her mother. They both have big eyes.",o:["takes after","takes off","takes out","takes care of"],a:0,e:"take after 长得像（某位家人）。"},
+{id:"P5",tag:"动词短语",q:"Please ______ the lights when you leave the classroom.",o:["turn on","turn off","turn up","turn down"],a:1,e:"turn off 关掉；turn on 打开；turn up 调大；turn down 调小。"},
+{id:"P6",tag:"动词短语",q:"We are all ______ the summer holiday.",o:["looking forward to","looking for","looking at","looking after"],a:0,e:"look forward to 期待（to 是介词，后面接名词或动名词）。"}];
+const GRAMMAR=[
+{id:"G1",tag:"时态",c:"时态",q:"Look! The boys ______ basketball over there.",o:["play","are playing","played","will play"],a:1,e:"Look! 是现在进行时的标志词。"},
+{id:"G2",tag:"现在完成时",c:"时态",q:"My uncle ______ in Zhuhai since 2020.",o:["lives","lived","has lived","is living"],a:2,e:"since 2020 是现在完成时的标志。"},
+{id:"G3",tag:"一般过去时",c:"时态",q:"— Have you seen the film? — Yes, I ______ it last week.",o:["see","saw","have seen","will see"],a:1,e:"last week 是过去的时间，用一般过去时。"},
+{id:"G4",tag:"被动语态",c:"被动语态",q:"English ______ by many people in the world.",o:["speaks","is spoken","is speaking","spoke"],a:1,e:"英语“被说”，用被动语态 am/is/are + 过去分词。"},
+{id:"G5",tag:"宾语从句",c:"从句",q:"Could you tell me ______?",o:["where is the nearest bank","where the nearest bank is","where was the nearest bank","where the nearest bank was"],a:1,e:"宾语从句用陈述语序：主语在前，动词在后。"},
+{id:"G6",tag:"情态动词",c:"情态动词",q:"The light in Tom's room is on. He ______ be at home.",o:["can","must","mustn't","needn't"],a:1,e:"有依据的肯定推测用 must（一定）。"},
+{id:"G7",tag:"非谓语动词",c:"非谓语",q:"The teacher told us ______ quietly in the library.",o:["not talk","not to talk","don't talk","not talking"],a:1,e:"tell sb. (not) to do sth.，不定式作宾语补足语。"},
+{id:"G8",tag:"形容词比较等级",c:"比较等级·感叹句",q:"Zhuhai is one of ______ cities in Guangdong.",o:["beautiful","more beautiful","most beautiful","the most beautiful"],a:3,e:"one of the + 最高级 + 复数名词。"},
+{id:"G9",tag:"感叹句",c:"比较等级·感叹句",q:"______ exciting news it is!",o:["What","What an","How","How an"],a:0,e:"news 是不可数名词，用 What + 形容词 + 不可数名词。"},
+{id:"G10",tag:"代词",c:"词法",q:"— Is this your bike, Tom? — No, it's not ______. It's Lily's.",o:["my","mine","me","I"],a:1,e:"空格后面没有名词，要用名词性物主代词 mine。"},
+{id:"G11",tag:"过去进行时",c:"时态",q:"I was doing my homework ______ my mother was cooking.",o:["while","because","if","until"],a:0,e:"while 表示“当……的时候”，常连接两个同时进行的动作。"},
+{id:"G12",tag:"介词·固定搭配",c:"词法",q:"My father is interested ______ photography.",o:["in","on","at","for"],a:0,e:"be interested in 对……感兴趣。"},
+{id:"G13",tag:"冠词",c:"词法",q:"There is ______ old house near the river. ______ house is empty.",o:["a; The","an; The","an; A","a; An"],a:1,e:"old 以元音音素开头用 an；第二次提到用 the。"}];
+const READING=[
+{id:"R1",tag:"细节理解",c:"细节",q:"On Sundays, the library closes at ______.",o:["5:00 p.m.","9:00 p.m.","12:00 p.m.","10:00 a.m."],a:0,e:"周六、周日开放到下午 5 点。"},
+{id:"R2",tag:"细节理解",c:"细节",q:"With one library card, you can borrow ______ books.",o:["5","10","12","30"],a:0,e:"原文：Each card can borrow 5 books。"},
+{id:"R3",tag:"推理判断",c:"推理",q:"Who can NOT go to the library alone?",o:["A 10-year-old boy","A 12-year-old girl","A 15-year-old student","A 40-year-old man"],a:0,e:"原文：Children under 12 must come with an adult。10 岁属于 under 12。"},
+{id:"R4",tag:"细节理解",c:"细节",q:"What did the writer do first as a library assistant?",o:["He helped a boy find books.","He put the books back in order.","He had lunch with Ms. Chen.","He talked to Ms. Chen."],a:1,e:"原文：First, I put the books back on the shelves in order。"},
+{id:"R5",tag:"指代关系",c:"词义·指代",q:"“It looked easy, but it wasn't.” What does “it” refer to?",o:["The job","The shelf","The little boy","Two hours"],a:0,e:"it 指代上一句“把书按顺序放回书架”这件事。"},
+{id:"R6",tag:"推理判断",c:"推理",q:"Why did the writer decide to keep going?",o:["Because Ms. Chen asked him to.","Because he thought of Ms. Chen's hard work and kindness.","Because he wanted to get good grades.","Because a little boy thanked him."],a:1,e:"原文：I thought of our school librarian, Ms. Chen. She does this work every day, but she is always patient and kind。"},
+{id:"R7",tag:"主旨大意",c:"主旨",q:"What is the best title for the passage?",o:["A Kind Librarian","My One-Day Job Experience","How to Put Books in Order","A Little Boy in the Library"],a:1,e:"全文讲的是“我”做一天图书管理员的经历，B 最全面。"},
+{id:"R8",tag:"细节理解",c:"细节",q:"According to the UK study, most people spend more than two hours a day ______.",o:["reading books","on their phones","thinking","exercising"],a:1,e:"原文：most people spend more than two hours a day on their phones。"},
+{id:"R9",tag:"词义猜测",c:"词义·指代",q:"The word “grow” in “they don't help us grow” means ______.",o:["种植","成长；进步","变得更高","变老"],a:1,e:"grow 本义是“生长”，这里指“让我们成长、进步”。"},
+{id:"R10",tag:"推理判断",c:"推理",q:"What does the writer think of easy books with many pictures?",o:["They are bad for students.","They are the best books for students.","They are fun but don't help us much.","They are too hard for students."],a:2,e:"原文：These books are fun, but they don't help us grow。"},
+{id:"R11",tag:"主旨大意",c:"主旨",q:"What does the writer mainly want to tell us?",o:["Phones are bad for us.","It's good to spend 20 minutes a day reading.","Easy books are useless.","Great people read a lot."],a:1,e:"全文围绕“每天花 20 分钟阅读”展开，结尾点明主旨。"}];
+const PASSAGES=[
+{name:"Passage 1",kind:"应用文（中考 A 篇难度）",ck:"c1",ids:["R1","R2","R3"],
+ body:`<div class="read"><p><b>Zhuhai City Library</b></p><p><b>Opening Hours:</b> Monday–Friday 9:00 a.m. – 9:00 p.m.; Saturday–Sunday 9:00 a.m. – 5:00 p.m.</p><p><b>Rules:</b> Please keep quiet. No food or drinks in the library. Children under 12 must come with an adult.</p><p><b>Borrowing Books:</b> You need a library card. Each card can borrow 5 books for 30 days.</p><p><b>Reading Club:</b> Every Saturday at 10:00 a.m., Room 302. New members are welcome!</p></div>`},
+{name:"Passage 2",kind:"记叙文（中考 B 篇难度）",ck:"c2",ids:["R4","R5","R6","R7"],
+ body:`<div class="read"><p>Last month, our school had a “One-Day Job” activity. On that day, Grade 8 students could choose any job in the school and do it for a whole day. I chose to be a library assistant.</p><p>At 8:00 a.m., I started my work. First, I put the books back on the shelves in order. It looked easy, but it wasn't. After two hours, my arms hurt. Then a little boy came to me and asked, “Where can I find books about dinosaurs?” I helped him find three. When he said “Thank you” with a big smile, I felt warm inside.</p><p>At noon, I was so tired that I wanted to give up. But then I thought of our school librarian, Ms. Chen. She does this work every day, but she is always patient and kind. I decided to keep going.</p><p>Before I left, Ms. Chen said, “You did a good job today.” I was surprised and happy. Now, whenever I see people working, I think about how hard their jobs are.</p></div>`},
+{name:"Passage 3",kind:"议论文（中考 C 篇难度）",ck:"c3",ids:["R8","R9","R10","R11"],
+ body:`<div class="read"><p>Many students say they have no time to read. But is that true? A recent study in the UK found that most people spend more than two hours a day on their phones. If we use just 20 minutes of that time to read, we can finish a short book in a week.</p><p>Reading is not only a way to relax. It also helps us become better thinkers. When we read, we meet different ideas and different people. We learn to look at the world in new ways. That's why many great people in history were also great readers.</p><p>However, choosing the right books is important. Some students only read easy books with many pictures. These books are fun, but they don't help us grow. A good book should be a little difficult for us — not too easy, not too hard.</p><p>So, next time you pick up your phone, ask yourself: Could I read instead? Twenty minutes a day is a small step, but it can change your life.</p></div>`}];
+const SCRIPTS=[
+{tts:"It's a sunny day today. Let's go swimming this afternoon. Sounds great!",show:"M: It's a sunny day today. Let's go swimming this afternoon.<br>W: Sounds great!"},
+{tts:"What time is it now? It's nine thirty. The film will begin in thirty minutes.",show:"M: What time is it now?<br>W: It's 9:30. The film will begin in 30 minutes."},
+{tts:"Can I help you? Yes, I'm looking for a pair of shoes for my son.",show:"M: Can I help you?<br>W: Yes, I'm looking for a pair of shoes for my son."},
+{tts:"You look happy today, Kate. Yes! I got an A in the English test.",show:"M: You look happy today, Kate.<br>W: Yes! I got an A in the English test."},
+{tts:"Last weekend, Tom and his family went to the seaside for a picnic. They took a bus there and arrived at nine in the morning. Tom's mother prepared a lot of food, such as sandwiches, fruit and juice. After lunch, Tom played volleyball with his father, while his little sister made sandcastles. At about four o'clock in the afternoon, they took the bus home. Everyone had a great time.",show:"Last weekend, Tom and his family went to the seaside for a picnic. They took a bus there and arrived at nine in the morning. Tom's mother prepared a lot of food, such as sandwiches, fruit and juice. After lunch, Tom played volleyball with his father, while his little sister made sandcastles. At about four o'clock in the afternoon, they took the bus home. Everyone had a great time."}];
+const LISTEN=[
+{id:"L1",si:0,q:"What are they going to do this afternoon?",o:["Go swimming","Go shopping","Go fishing"],a:0},
+{id:"L2",si:1,q:"When will the film begin?",o:["At 9:30","At 10:00","At 10:30"],a:1},
+{id:"L3",si:2,q:"Where are the two speakers?",o:["In a shoe shop","In a hospital","In a library"],a:0},
+{id:"L4",si:3,q:"Why does Kate look happy?",o:["She got an A in the English test.","She watched a film.","She bought new shoes."],a:0},
+{id:"L5",si:4,q:"Where did Tom's family go last weekend?",o:["To a park","To the seaside","To a museum"],a:1},
+{id:"L6",si:4,q:"How did they go there?",o:["By bus","By car","On foot"],a:0},
+{id:"L7",si:4,q:"What did Tom do after lunch?",o:["He made sandcastles.","He played volleyball with his father.","He prepared food."],a:1},
+{id:"L8",si:4,q:"When did they go home?",o:["At about 4:00 p.m.","At 9:00 a.m.","At noon"],a:0}];
+const WRITE=[
+{id:"W1",tag:"句型",q:"我昨天花了两个小时做作业。",o:["I spent two hours doing my homework yesterday.","I spent two hours to do my homework yesterday.","I took two hours doing my homework yesterday.","I spent two hours for my homework yesterday."],a:0,e:"spend + 时间 + doing sth。"},
+{id:"W2",tag:"句型",q:"他太小了，不能上学。",o:["He is so young to go to school.","He is too young to go to school.","He is very young to go to school.","He is too young that he can't go to school."],a:1,e:"too...to... 太……而不能……"},
+{id:"W3",tag:"句型",q:"每天读英语是很有帮助的。",o:["Read English every day is very helpful.","Reading English every day is very helpful.","Reading English every day are very helpful.","It is very helpful read English every day."],a:1,e:"动名词作主语，谓语用单数。"},
+{id:"W4",tag:"句型",q:"这本书如此有趣，以至于我想再读一遍。",o:["The book is so interesting that I want to read it again.","The book is such interesting that I want to read it again.","The book is too interesting that I want to read it again.","The book is so interesting that I want read it again."],a:0,e:"so + 形容词 + that 从句；want to do sth。"},
+{id:"W5",tag:"时态一致",q:"昨天我们去公园了，玩得很开心。",o:["We went to the park yesterday and had a good time.","We go to the park yesterday and have a good time.","We went to the park yesterday and have a good time.","We go to the park yesterday and had a good time."],a:0,e:"yesterday 表明全句用一般过去时，两个动词都要用过去式。"}];
+const ESSAY=[
+"三个要点都写到了",
+"每一句都有动词（没有“Zhuhai very beautiful.”这种无动词句）",
+"写到了 80 词左右",
+"用到了至少 2 个连接词（and, but, so, because, first, then, finally 等）",
+"动词的时态前后一致，第三人称单数没有漏掉 -s",
+"写完后检查了一遍拼写",
+"用上了至少 1 个好句型（如 I think..., It is + adj. + to do..., so...that..., not only...but also...）"];
+const HABITS=[
+["做阅读理解时，我会先看题目，再带着问题去读文章。","方法",0],
+["遇到生词，我会先根据上下文猜意思，而不是马上查词典。","方法",0],
+["考试时，我的时间总是不够用。","时间",1],
+["我能坚持每天学英语 20 分钟以上。","坚持",0],
+["周末或假期，我也会安排时间学英语。","坚持",0],
+["一到英语考试，我就紧张，大脑容易一片空白。","心态",1],
+["做错的题，我会弄懂，并且会定期回顾。","错题",0],
+["做阅读时，我常常读了一遍却记不住读了什么。","专注",1],
+["我会朗读或跟读英语课文。","方法",0]];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function optHTML(m){return m.o.map((o,i)=>`<label class="opt"><input type="radio" name="${m.id}" onchange="A['${m.id}']=${i}"><span>${String.fromCharCode(65+i)}. ${o}</span></label>`).join("");}
+function mcqHTML(m){return `<div class="q"><div class="qt"><span class="qn">${m.id}</span>${m.q}</div>${optHTML(m)}</div>`;}
+function compHTML(k,label){
+  const opts=[[4,"几乎全懂"],[3,"懂大部分"],[2,"只懂一点"],[1,"几乎不懂"]];
+  return `<p><b>${label} 你觉得自己看懂了多少？</b>（如实选：这是判断“读不懂”还是“做不对”的关键）</p><div class="scale">${opts.map(o=>`<label><input type="radio" name="${k}" onchange="A['${k}']=${o[0]}">${o[1]}</label>`).join("")}</div><hr>`;
+}
+function updCount(){document.getElementById("wcount").textContent="已勾选 "+Object.keys(A).filter(k=>k.indexOf("w_")===0&&A[k]).length+" 个";}
+function buildVerify(){
+  if(!Object.keys(A).some(k=>k.indexOf("w_")===0&&A[k])){alert("请先在上方勾选认识的词。");return;}
+  Object.keys(A).forEach(k=>{if(k.indexOf("vf")===0)delete A[k];});
+  let picked=[];
+  [1,2,3].forEach(b=>{shuffle(WORDS.map((w,i)=>(w[2]===b&&A["w_"+i])?i:-1).filter(i=>i>=0)).slice(0,4).forEach(i=>picked.push(i));});
+  shuffle(picked);
+  VERITEMS=picked.map(i=>{const w=WORDS[i];
+    const d=shuffle(WORDS.filter(x=>x[2]===w[2]&&x[1]!==w[1]).map(x=>x[1]).concat(shuffle(WORDS.filter(x=>x[2]!==w[2]&&x[1]!==w[1]).map(x=>x[1])))).filter((v,j,arr)=>arr.indexOf(v)===j).slice(0,3);
+    const o=shuffle([w[1]].concat(d));return {i,oi:o.indexOf(w[1]),o};});
+  ALL_IDS=ALL_IDS.filter(id=>id.indexOf("vf")!==0).concat(VERITEMS.map((v,k)=>"vf"+k));
+  document.getElementById("verify").innerHTML=`<h3>核对：这些词是什么意思？（从刚勾选的词中随机抽取）</h3>${VERITEMS.map((v,k)=>`<div class="q"><div class="qt"><span class="qn">${k+1}</span><b>${WORDS[v.i][0]}</b></div>${optHTML({id:"vf"+k,o:v.o})}</div>`).join("")}`;
+  document.getElementById("verify").scrollIntoView({behavior:"smooth"});
+}
+function reveal(btn,si){
+  const d=document.getElementById("sc"+si);
+  d.innerHTML=SCRIPTS[si].show;d.hidden=!d.hidden;
+}
+function setPM(v){PM=v;document.querySelectorAll(".tts").forEach(e=>e.hidden=v);document.querySelectorAll(".pcr").forEach(e=>e.hidden=!v);if(v)speechSynthesis.cancel();}
+function loadVoices(){VOICES=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));}
+function pickVoice(){return VOICES.find(v=>/Zira|Aria|Jenny|Samantha|Mark|Guy/i.test(v.name))||VOICES.find(v=>/en-US/i.test(v.lang))||VOICES[0];}
+function speak(text,rate){
+  if(!("speechSynthesis" in window)){alert("当前浏览器不支持语音朗读，请改用 Edge 或 Chrome 打开，或开启家长朗读模式。");return false;}
+  loadVoices();
+  if(!VOICES.length){alert("没有找到英语语音。请在 Windows“设置-时间和语言-语音”中添加英语语音，或勾选“家长朗读模式”。");return false;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;const v=pickVoice();if(v)u.voice=v;
+  speechSynthesis.speak(u);return true;
+}
+function playTest(){speak("Hello! Can you hear me? If you can hear this, the sound is ready.",0.9);}
+function playL(si,slow){
+  if(!slow){PLAYS[si]=(PLAYS[si]||0)+1;const b=document.getElementById("play"+si);if(PLAYS[si]>=2&&b){b.disabled=true;b.textContent="▶ 已播放 2 次";}}
+  speak(SCRIPTS[si].tts,slow?0.7:0.9);
+}
+function start(){
+  NAME=document.getElementById("name").value.trim()||"同学";
+  document.getElementById("intro").hidden=true;
+  const t=document.getElementById("test");t.hidden=false;
+  let h="";
+  h+=`<div class="card"><h2>一、词汇</h2><p class="sub">第一部分：下面每个词，能在 <b>2 秒内</b>说出中文意思的才打勾。不要猜、不要查，凭第一感觉。</p><div class="wgrid">${WORDS.map((w,i)=>`<label><input type="checkbox" onchange="A['w_${i}']=this.checked;updCount()"><b>${w[0]}</b></label>`).join("")}</div><p class="sub" id="wcount">已勾选 0 个</p><div class="btn-row"><button class="ghost" onclick="buildVerify()">勾完了，进入核对</button></div><div id="verify"></div><h3>第二部分：词性变化</h3><p class="sub">写出要求的词形（注意拼写）。</p>${FILLS.map((f,i)=>`<div class="fill">${i+1}. ${f.q}：<input type="text" autocomplete="off" spellcheck="false" onchange="A['f${i}']=this.value"></div>`).join("")}</div>`;
+  h+=`<div class="card"><h2>二、短语与一词多义</h2><p class="sub">选出最佳答案。</p>${PHRASES.map(mcqHTML).join("")}</div>`;
+  h+=`<div class="card"><h2>三、语法</h2><p class="sub">选出最佳答案。</p>${GRAMMAR.map(mcqHTML).join("")}</div>`;
+  h+=`<div class="card"><h2>四、阅读</h2>${PASSAGES.map(p=>`<h3>${p.name}<span class="tag">${p.kind}</span></h3>${p.body}${p.ids.map(id=>mcqHTML(READING.find(m=>m.id===id))).join("")}${compHTML(p.ck,p.name)}`).join("")}</div>`;
+  h+=`<div class="card"><h2>五、听力</h2><p class="sub">点播放键听录音。每段录音最多播放 2 遍（与中考一致）；“慢速”键不限次数，但尽量不用。</p><p><button class="ghost tts" onclick="playTest()">🔊 测试语音</button> &nbsp; <label><input type="checkbox" onchange="setPM(this.checked)"> 没有声音？开启家长朗读模式</label></p>${LISTEN.map((m,k)=>{
+    let s="";if(k===0)s="<h3>第一组：四段短对话</h3>";if(k===4)s="<h3>第二组：一篇短文（听完回答 4 题）</h3>";
+    const first=k===0||m.si!==LISTEN[k-1].si;
+    const btns=first?`<div class="btn-row"><button class="ghost tts" id="play${m.si}" onclick="playL(${m.si},false)">▶ 播放</button> <button class="ghost tts" onclick="playL(${m.si},true)">🐢 慢速</button> <button class="ghost pcr" hidden onclick="reveal(this,${m.si})">家长点此显示朗读内容</button></div><div class="script" id="sc${m.si}" hidden></div>`:"";
+    return s+`<div class="q"><div class="qt"><span class="qn">${m.id}</span>${m.q}</div>${btns}${optHTML(m)}</div>`;}).join("")}<p><b>听力做完后的感觉是：</b></p><div class="scale">${[["a","基本能听懂，只是个别题选错"],["b","能听到一些词，但反应不过来"],["c","大部分听不懂"]].map(o=>`<label><input type="radio" name="lfeel" onchange="A['lfeel']='${o[0]}'">${o[1]}</label>`).join("")}</div></div>`;
+  h+=`<div class="card"><h2>六、写作</h2><h3>第一部分：选出最佳译文</h3>${WRITE.map(mcqHTML).join("")}<h3>第二部分：小作文（在草稿纸上写，约 10 分钟）</h3><div class="read"><p>假如你是李华，你的英国笔友 Tom 来信说今年暑假想来珠海玩。请根据以下要点给他写一封回信：</p><p>1. 介绍珠海（位置、特点，至少两点）；<br>2. 推荐一个值得去的地方；<br>3. 邀请他来玩，并表达祝愿。</p><p>要求：80 词左右。开头和结尾已给出，不计入总词数。<br>Dear Tom,<br>______<br>Yours,<br>Li Hua</p></div><h3>写完后，对照下面 7 条如实打勾</h3>${ESSAY.map((x,i)=>`<label class="opt"><input type="checkbox" onchange="A['e${i}']=this.checked">${i+1}. ${x}</label>`).join("")}<details><summary>自评全部勾完后，再点开参考范文</summary><div class="read"><p>Dear Tom,</p><p>I'm glad to hear that you are coming to Zhuhai this summer! Let me tell you something about my city.</p><p>Zhuhai is a beautiful city by the sea. It is clean and quiet, and the people here are friendly. The most famous place is Lovers' Road, where you can walk along the beach and see the Fisher Girl. If you like animals, you can also visit Chimelong Ocean Kingdom.</p><p>I'm looking forward to seeing you soon. I'm sure we will have a great time in Zhuhai!</p><p>Yours,<br>Li Hua</p></div></details></div>`;
+  h+=`<div class="card"><h2>七、学习习惯（最后 2 分钟）</h2><p class="sub">按实际情况打分：1 = 完全不像我，5 = 非常像我。</p>${HABITS.map((x,i)=>`<p>${i+1}. ${x[0]}</p><div class="scale">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="h${i}" onchange="A['h${i}']=${v}">${v}</label>`).join("")}</div>`).join("")}</div>`;
+  h+=`<div class="card" style="text-align:center"><button onclick="submit()">提交，生成诊断报告</button></div>`;
+  t.innerHTML=h;
+  ALL_IDS=PHRASES.concat(GRAMMAR,READING,LISTEN,WRITE).map(m=>m.id).concat(FILLS.map((f,i)=>"f"+i),["c1","c2","c3","lfeel"],HABITS.map((x,i)=>"h"+i));
+  if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+  window.scrollTo(0,0);
+}
+function pctOf(list){return Math.round(100*list.filter(m=>A[m.id]===m.a).length/list.length);}
+function cluster(list){const c={};list.forEach(m=>{c[m.c]=c[m.c]||[0,0];c[m.c][1]++;if(A[m.id]===m.a)c[m.c][0]++;});return c;}
+function compute(){
+  const S={};
+  const tick=[0,0,0],verN=[0,0,0],cor=[0,0,0];let half=0;
+  WORDS.forEach((w,i)=>{if(A["w_"+i])tick[w[2]-1]++;});
+  VERITEMS.forEach((v,k)=>{const b=WORDS[v.i][2]-1;verN[b]++;if(A["vf"+k]===v.oi)cor[b]++;else half++;});
+  const est=[0,1,2].map(j=>verN[j]?Math.round(tick[j]*cor[j]/verN[j]):tick[j]);
+  const fills=FILLS.filter((f,i)=>f.a.indexOf((A["f"+i]||"").trim().toLowerCase())>=0).length;
+  const ph=PHRASES.filter(m=>A[m.id]===m.a).length;
+  S.V={pct:Math.round(100*(0.5*(est[0]+est[1]+est[2])/30+0.25*fills/6+0.25*ph/6)),est,size:50*est[0]+60*est[1]+50*est[2],half,fills,ph,ver:VERITEMS.length>0};
+  S.G={pct:pctOf(GRAMMAR),c:cluster(GRAMMAR)};
+  const cs=[A.c1,A.c2,A.c3].filter(v=>v);
+  S.R={pct:pctOf(READING),c:cluster(READING),comp:cs.length?cs.reduce((a,b)=>a+b,0)/cs.length:0};
+  S.L={pct:pctOf(LISTEN),dlg:LISTEN.slice(0,4).filter(m=>A[m.id]===m.a).length,mono:LISTEN.slice(4).filter(m=>A[m.id]===m.a).length,feel:A.lfeel};
+  S.W={pct:Math.round(100*(WRITE.filter(m=>A[m.id]===m.a).length+ESSAY.filter((x,i)=>A["e"+i]).length)/12),sent:WRITE.filter(m=>A[m.id]===m.a).length,essay:ESSAY.filter((x,i)=>A["e"+i]).length};
+  const hc={};HABITS.forEach((x,i)=>{const v=A["h"+i];if(v===undefined)return;hc[x[1]]=hc[x[1]]||[];hc[x[1]].push(x[2]?6-v:v);});
+  const hs=Object.keys(hc).map(k=>hc[k].reduce((a,b)=>a+b,0)/hc[k].length);
+  S.H={pct:hs.length?Math.round(100*hs.reduce((a,b)=>a+b,0)/hs.length/5):0,c:Object.keys(hc).map(k=>[k,Math.round(100*hc[k].reduce((a,b)=>a+b,0)/hc[k].length/5)])};
+  return S;
+}
+const MOD={V1:"词汇基础",V2:"词性变化与短语",G:"语法体系",R1:"阅读：读不懂",R2:"阅读：做不对",L1:"听说：听不懂",L2:"听说：反应慢、说不出",W1:"写作：句子基本功",W2:"写作：成篇与提分",H:"学习习惯"};
+function narr(S){
+  const n={},e=S.V.est,parts=[];
+  if(!S.V.ver)parts.push("（你跳过了词汇核对环节，词汇得分按勾选数量估算，可能偏高。）");
+  if(e[0]<7)parts.push("基础词（初一水平）还没记牢，这是最优先要补的：回到课本词汇表，从初一册开始过。");
+  else if(e[1]<6)parts.push("基础词基本过关，但初二核心词缺口较大，阅读和听力里的“生词”主要来自这里。");
+  else if(e[2]<6)parts.push("基础和核心词不错，中考高频词（拉分层）还不熟，会影响 C、D 篇阅读和语篇填词。");
+  else parts.push("词汇量已达到应对中考的基本要求。");
+  if(S.V.half>=2)parts.push("有 "+S.V.half+" 个词你勾了“认识”，却选错了意思——这是“眼熟不等于认识”。背单词请按“2 秒内说出意思”的标准来。");
+  parts.push("词汇量粗略估计约 "+S.V.size+" 词（中考要求约 1600 词，误差可能有正负 200 词）。");
+  if(S.V.fills<4)parts.push("词性变化（success 变 successful 这类）不熟，语篇填词题会丢分。");
+  if(S.V.ph<4)parts.push("动词短语和一词多义不熟，完形填空和完成句子会丢分。");
+  n.V=parts.join(" ");
+  const weak=Object.keys(S.G.c).filter(k=>S.G.c[k][0]/S.G.c[k][1]<0.7).map(k=>k+"（"+S.G.c[k][0]+"/"+S.G.c[k][1]+"）");
+  n.G=S.G.pct<50?"语法还没有形成体系，建议按“语法地图”逐块补，从时态开始。":S.G.pct<70?"语法有基础但不够扎实，针对下面列出的薄弱点专项突破即可。":"语法基础不错，保持每周少量练习，重点转向在语篇中运用。";
+  if(weak.length)n.G+="薄弱点："+weak.join("、")+"。";
+  const rw=Object.keys(S.R.c).filter(k=>S.R.c[k][0]/S.R.c[k][1]<0.7).map(k=>k+"（"+S.R.c[k][0]+"/"+S.R.c[k][1]+"）");
+  if(S.R.pct>=70)n.R="阅读是你的优势项，保持每周 2 到 3 篇的量即可。";
+  else if(S.R.comp<=2.2)n.R="文章“读不懂”是主因：问题的根子在词汇量和长难句。先把词汇补上，同时做精读训练，而不是盲目多刷题。";
+  else if(S.R.comp>=2.7)n.R="你能看懂文章大意，却做不对题：缺的是做题方法（定位、排除干扰项）。练方法比多做题更有效。";
+  else n.R="阅读处在“半懂”状态：既有词汇的影响，也有方法问题。建议精读和方法训练并行。";
+  if(S.R.pct<70&&rw.length)n.R+="薄弱题型："+rw.join("、")+"。";
+  if(S.L.pct>=70)n.L="听力基础不错，保持每周 2 到 3 次真题训练，把更多时间放在“说”上（朗读、转述）。";
+  else n.L=({a:"你基本能听懂，但做题会错：问题在抓关键信息。练习时边听边记数字、时间、地点。",
+           b:"你能听到一些词，但反应不过来：这是辨音和反应速度的问题。需要每天跟读和精听，把“声音”和“意思”的连接练快。",
+           c:"听力的根源在词汇的“声音版”：很多词看得懂，却听不出来。先做听写加跟读（每天 10 分钟），再练真题。"}[S.L.feel]||"听力还不够稳，坚持每天精听 10 分钟。")+"对话部分答对 "+S.L.dlg+"/4，短文部分答对 "+S.L.mono+"/4。";
+  n.W=S.W.sent<3?"句子基本功（时态、句型）还不牢。先每天做 5 句汉译英，把句子写对，再谈写整篇。":S.W.essay<5?"句子基本会写，但成篇还有问题（要点、连接词、篇幅）。按“三段式”每周写 1 篇，写完对照范文。":"写作基础不错，接下来练“升级句子”和限时写作。";
+  const HA={方法:"阅读和背词的方法需要调整（先看题再读、先猜后查、朗读跟读）。",坚持:"学习不连续是成绩上不去最常见的原因：每天 20 分钟、不断线，比周末突击 3 小时有效得多。",时间:"考试时间不够，通常是阅读速度慢或写作太慢，专项训练时要开始计时。",心态:"考试紧张来自“没底”：平时多做限时训练，把“不会”变成“我练过”，紧张会自然减轻。",错题:"没有错题回顾，错过的题会反复错。建一个错题本，每周日回看一次。",专注:"读一遍记不住，通常是逐词读、没有带着问题找答案。用“题干关键词定位法”训练。"};
+  const hw=S.H.c.filter(x=>x[1]<60).map(x=>x[0]);
+  n.H=hw.length?"需要调整的习惯："+hw.map(k=>k+"："+HA[k]).join(" "):"学习习惯整体不错，继续保持。";
+  const pr=[];
+  if(S.V.pct<70){if(e[0]<7||e[1]<6)pr.push("V1");if(S.V.fills<4||S.V.ph<4)pr.push("V2");}
+  if(S.G.pct<70)pr.push("G");
+  if(S.R.pct<70)pr.push(S.R.comp<=2.2?"R1":"R2");
+  if(S.L.pct<70)pr.push(S.L.feel==="c"?"L1":"L2");
+  if(S.W.pct<70)pr.push(S.W.sent<3?"W1":"W2");
+  if(S.H.pct<70)pr.push("H");
+  n.pr=pr;
+  return n;
+}
+function band(p){return p>=85?["优势","c-ok"]:p>=70?["基本达标","c-ok"]:p>=50?["偏弱","c-warn"]:["严重薄弱","c-bad"];}
+function pill(p){const b=band(p);return `<span class="pill ${b[1]}">${b[0]} ${p}%</span>`;}
+function radar(p,labels){
+  const cx=200,cy=185,R=115,n=p.length;
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [(cx+r*Math.cos(a)),(cy+r*Math.sin(a))];};
+  let s="";
+  for(let k=1;k<=4;k++)s+=`<polygon points="${p.map((_,i)=>pt(i,R*k/4).map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#e5e7eb"/>`;
+  p.forEach((_,i)=>{const q=pt(i,R);s+=`<line x1="${cx}" y1="${cy}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="#e5e7eb"/>`;});
+  s+=`<polygon points="${p.map((v,i)=>pt(i,R*v/100).map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="rgba(37,99,235,.22)" stroke="#2563eb" stroke-width="2"/>`;
+  labels.forEach((l,i)=>{const q=pt(i,R+28);s+=`<text x="${q[0].toFixed(1)}" y="${(q[1]+4).toFixed(1)}" text-anchor="middle" font-size="13" fill="#374151">${l}</text>`;});
+  return `<svg viewBox="0 0 400 370" width="100%" style="display:block;max-width:380px;margin:0 auto">${s}</svg>`;
+}
+function wrongRows(list){return list.map(m=>A[m.id]===m.a?"":`<tr><td>${m.id}</td><td>${m.tag}</td><td>${String.fromCharCode(65+m.a)}. ${m.o[m.a]}</td><td>${m.e||""}</td></tr>`).join("");}
+function saveHist(S){
+  try{const k="zk_en_diag_hist",h=JSON.parse(localStorage.getItem(k)||"[]");
+    h.push({d:new Date().toLocaleDateString("zh-CN"),n:NAME,V:S.V.pct,G:S.G.pct,R:S.R.pct,L:S.L.pct,W:S.W.pct,H:S.H.pct});
+    localStorage.setItem(k,JSON.stringify(h.slice(-6)));}catch(e){}
+}
+function histHTML(){
+  let h=[];try{h=JSON.parse(localStorage.getItem("zk_en_diag_hist")||"[]");}catch(e){}
+  if(h.length<2)return "";
+  const p=h[h.length-2],c=h[h.length-1];
+  return `<h3>和上一次相比</h3><table><tr><th></th><th>词汇</th><th>语法</th><th>阅读</th><th>听力</th><th>写作</th><th>习惯</th></tr><tr><td>${p.d}</td><td>${p.V}</td><td>${p.G}</td><td>${p.R}</td><td>${p.L}</td><td>${p.W}</td><td>${p.H}</td></tr><tr><td>${c.d}（本次）</td>${["V","G","R","L","W","H"].map(k=>`<td>${c[k]}（${c[k]-p[k]>=0?"+":""}${c[k]-p[k]}）</td>`).join("")}</tr></table>`;
+}
+function submit(){
+  const miss=ALL_IDS.filter(id=>A[id]===undefined||A[id]==="");
+  if(miss.length&&!confirm("还有 "+miss.length+" 题没有作答，未答的题会按错误计算。确定现在提交吗？"))return;
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  const S=compute(),n=narr(S);
+  saveHist(S);
+  document.getElementById("test").hidden=true;
+  const rows=Object.keys(S.G.c).map(k=>`<tr><td>${k}</td><td>${S.G.c[k][0]}/${S.G.c[k][1]}</td></tr>`).join("");
+  const rrows=Object.keys(S.R.c).map(k=>`<tr><td>${k}</td><td>${S.R.c[k][0]}/${S.R.c[k][1]}</td></tr>`).join("");
+  const vrows=["基础层（初一）","核心层（初二）","拉分层（中考高频）"].map((t,i)=>`<tr><td>${t}</td><td>约 ${S.V.est[i]}/10</td></tr>`).join("")+`<tr><td>词性变化</td><td>${S.V.fills}/6</td></tr><tr><td>短语与一词多义</td><td>${S.V.ph}/6</td></tr>`;
+  const links=n.pr.map(k=>`<a href="zhuhai-zhongkao-english-solutions.html#${k}">${MOD[k]}</a>`).join("、");
+  const hrows=S.H.c.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}%</td></tr>`).join("");
+  let h=`<div class="card"><h1>${NAME}的英语薄弱项诊断报告</h1><p class="sub">${new Date().toLocaleDateString("zh-CN")} · 分数低说明找到了要补的地方，这是好事</p>${radar([S.V.pct,S.G.pct,S.R.pct,S.L.pct,S.W.pct],["词汇","语法","阅读","听力","写作"])}<p style="text-align:center">${["V","G","R","L","W"].map(k=>({V:"词汇",G:"语法",R:"阅读",L:"听力",W:"写作"})[k]+" "+pill(S[k].pct)).join("<br>")}</p>${histHTML()}</div>`;
+  h+=`<div class="card"><h2>综合结论</h2><p>${n.pr.length?"目前最需要优先解决的是："+n.pr.map((k,i)=>"<b>"+(i+1)+". "+MOD[k]+"</b>").join("、")+"。":"各项基础都不错，按手册里的保持性方案继续即可。"}<br>建议先主攻前 3 项，其余的等前 3 项见效后再加上。</p><p>对应方案：${links||"见解决方案手册"}</p></div>`;
+  h+=`<div class="card"><h2>词汇 ${pill(S.V.pct)}</h2><p>${n.V}</p><table><tr><th>细项</th><th>结果</th></tr>${vrows}</table></div>`;
+  h+=`<div class="card"><h2>语法 ${pill(S.G.pct)}</h2><p>${n.G}</p><table><tr><th>考点</th><th>答对</th></tr>${rows}</table></div>`;
+  h+=`<div class="card"><h2>阅读 ${pill(S.R.pct)}</h2><p>${n.R}</p><p>自评理解程度：${S.R.comp.toFixed(1)}/4（4 = 几乎全懂）</p><table><tr><th>题型</th><th>答对</th></tr>${rrows}</table></div>`;
+  h+=`<div class="card"><h2>听力 ${pill(S.L.pct)}</h2><p>${n.L}</p></div>`;
+  h+=`<div class="card"><h2>写作 ${pill(S.W.pct)}</h2><p>${n.W}</p><p>句子翻译 ${S.W.sent}/5，作文自评 ${S.W.essay}/7。作文自评只是参考，建议请老师批改一次，以老师的意见为准。</p></div>`;
+  h+=`<div class="card"><h2>学习习惯 ${pill(S.H.pct)}</h2><p>${n.H}</p><table><tr><th>方面</th><th>得分</th></tr>${hrows}</table></div>`;
+  const vwrong=VERITEMS.map((v,k)=>A["vf"+k]===v.oi?"":`<tr><td>核对 ${k+1}</td><td>${WORDS[v.i][0]}</td><td>${WORDS[v.i][1]}</td><td>你选的是“眼熟”，还需要把词义记牢</td></tr>`).join("");
+  const fwrong=FILLS.map((f,i)=>f.a.indexOf((A["f"+i]||"").trim().toLowerCase())>=0?"":`<tr><td>词性变化 ${i+1}</td><td>词形变化</td><td>${f.a[0]}</td><td>${f.q}</td></tr>`).join("");
+  h+=`<div class="card"><h2>错题明细</h2>${vwrong?"<h3>词汇</h3><table><tr><th>题号</th><th>单词</th><th>正确答案</th><th>说明</th></tr>"+vwrong+"</table>":""}${(wrongRows(PHRASES)+fwrong)?"<h3>词汇</h3><table><tr><th>题号</th><th>考点</th><th>正确答案</th><th>解析</th></tr>"+wrongRows(PHRASES)+fwrong+"</table>":""}<h3>语法</h3><table><tr><th>题号</th><th>考点</th><th>正确答案</th><th>解析</th></tr>${wrongRows(GRAMMAR)||"<tr><td colspan=4>全部答对</td></tr>"}</table><h3>阅读</h3><table><tr><th>题号</th><th>题型</th><th>正确答案</th><th>解析</th></tr>${wrongRows(READING)||"<tr><td colspan=4>全部答对</td></tr>"}</table><h3>听力</h3><table><tr><th>题号</th><th>正确答案</th><th>听力原文</th></tr>${LISTEN.map(m=>`<tr><td>${m.id}</td><td>${String.fromCharCode(65+m.a)}. ${m.o[m.a]}${A[m.id]===m.a?"（答对）":"（答错）"}</td><td>${m.si===4&&m.id!=="L5"?"见 L5":SCRIPTS[m.si].show}</td></tr>`).join("")}</table><h3>写作</h3><table><tr><th>题号</th><th>考点</th><th>正确答案</th><th>解析</th></tr>${wrongRows(WRITE)||"<tr><td colspan=4>全部答对</td></tr>"}</table></div>`;
+  h+=`<div class="card"><h2>下一步</h2><ol><li>打开《解决方案手册》，已按本次结果勾选好方案，并自动生成每日训练计划表。</li><li>按计划坚持 4 到 6 周，然后用一套中考真题（限时 70 分钟）验证效果。</li><li>再回到本工具重新测一次，对比报告底部的“和上一次相比”。</li></ol><div class="btn-row no-print"><a href="zhuhai-zhongkao-english-solutions.html?weak=${n.pr.join(",")}"><button>带着结果去生成训练计划</button></a><button onclick="window.print()">打印 / 保存报告</button><button class="ghost" onclick="location.reload()">重新测试</button></div></div>`;
+  document.getElementById("report").innerHTML=h;
+  window.scrollTo(0,0);
+}
+
+</script>
+</body>
+</html>
